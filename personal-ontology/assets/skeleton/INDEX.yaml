@@ -1,38 +1,46 @@
-# Personal Ontology 全局入口索引
+# Personal Ontology 入口索引
+# 双轴设计：
+#   1) 知识性质：只分两类——concept（抽象概念/关系/规则/流程）与 fact（具体事实/配置，含动态获取事实 Binding），
+#      严禁把某个具体项目的事实配置写进全局抽象规则里。
+#   2) 加载调度与层级聚合：always（本域无条件必读）→ topics（当前层单文件 .md）→ indexes（下级分类子目录 .yaml）。
 # 规则：
-#   1. always 只写“做任何事都必须遵守或知道”的真正全局规则/基础信息。
-#   2. 非 always 的方向/分类（包括动态 Binding、流程规范、专项知识）一律写进独立 .md；
-#      本文件只在 topics 里写清“它能提供什么(provides)、何时必读(must_read_when)、文件在哪(file)”，不写具体内容本身。
-#   3. 当某块业务或知识体系较大时，用 indexes 登记下级可用的子 .yaml，说明各自负责什么、何时进入。
-#   4. 每个项目同样使用 projects/<slug>/INDEX.yaml，内部结构与本文件完全一致（always / topics / indexes）。
-#   5. 严禁把任何 .md 内部的防伪读故事短句抄写到索引中。
+#   - 不预先臆造大类，也不在同一层无限平铺；写入时先顺 indexes 向下找最贴切的子层，同层出现相关条目时再向上提炼一层直接父概念聚合成子目录。
+#   - 严禁把任何 .md 内部的防伪读故事短句抄写到索引中。
 
 version: "1.0"
 
-# 1. 全局必遵（做任何事都生效的硬规则/基础信息；不放特定领域细节）
+# 1. 本域必读（做任何事都要遵守或知道的核心定义、规则或关键静态事实；动态事实不放这里）
 # always:
 #   - id: <kebab-case>
-#     rule: <简洁、无歧义的全局规则或信息>
+#     kind: concept | fact
+#     content: <简洁、无歧义的核心定义、规则或静态事实>
 always: []
 
-# 2. 全局分类目录（具体规则、SOP、Binding、专项知识放独立 .md，这里只做信息地图）
+# 2. 当前层单文件补充（同一主题多个相关条目可在同一 .md 内用多个 `##` 分节；这里只写地图）
+# kind 取值：
+#   - concept : 抽象定义、关系边界、通用规则、工作流程等（“这类事物怎么理解与处理”）
+#   - fact    : 具体实体、项目/环境配置、既定事实等（“某一个具体对象实际是什么”）；
+#               若为易变/实时动态事实（Binding），加 dynamic: true，只存读取契约、不存实时结果
+#   - mixed   : 仅当一个小主题文件内暂用多个 `##` 节同时包含不同性质时使用，后续变大再拆分
 # topics:
-#   - id: <kebab-case>
-#     provides: <简洁但不丢失含义的描述：该分类能提供什么信息/规则/Binding，不写内容本身>
-#     must_read_when: <可选：在什么情况下必须先读取该文件、了解哪些知识后才能继续做事>
-#     file: global/<topic>.md
+#   - id: <topic-id>
+#     kind: concept | fact | mixed
+#     dynamic: true   # 可选，仅动态获取事实（Binding）时标注
+#     provides: <简洁但不丢失含义的描述：该文件能提供什么，不写内容本身>
+#     must_read_when: <可选：什么情况下继续做事前必须先读该文件>
+#     file: <relative-path>.md
 topics: []
 
-# 3. 下级可用子 YAML（用于承载业务知识域或复杂专题，避免单个 .md 或主索引膨胀）
+# 3. 下级分类目录 / 独立子域（内部结构完全同构：always / topics / indexes，支持多层嵌套）
 # indexes:
-#   - id: <kebab-case>
-#     provides: <这个子 YAML 负责哪块业务/知识、能提供什么>
-#     triggers: [<进入什么任务/域时再去读取该子 YAML>]
-#     must_read_when: <可选：若进入某动作前必须先查该子 YAML>
-#     file: global/<domain>.yaml   # 或 global/<domain>/INDEX.yaml
+#   - id: <category-id>
+#     provides: <该分类覆盖什么范围、能提供哪类概念或事实>
+#     triggers: [<进入什么任务/域时再去读该子 YAML>]
+#     must_read_when: <可选：什么动作前必查该子 YAML>
+#     file: <relative-dir>/INDEX.yaml
 indexes: []
 
-# 4. 集中式项目索引（每个项目一个独立文件夹，内部结构一致：always / topics / indexes）
+# 4. 集中式项目索引（每个项目独立目录，内部结构同构：always / topics / indexes）
 # projects:
 #   - slug: <kebab-case>
 #     summary: <一句话项目定位>

@@ -37,6 +37,6 @@ npx skills add StreetCornelia/skills
 
 跨 Agent、全局维护的个人运行态本体元方法论(数据默认位于 `~/.personal-ontology`,纯 Markdown/YAML + Skill 驱动 Git 版本保护,不预设任何具体工具或业务示例):
 
-- **同构分层的 YAML + 分类 `.md` 架构**:Global、业务子域与每个 Project 目录(`projects/<slug>/`)完全同构,均由 `always` + `topics`(指向 `.md`) + `indexes`(声明下级可用子 `.yaml` 及其用途)组成;YAML 中只放真正全局/全项目适用的 `always` 规则与地图(`provides` 简洁描述 + 可选 `must_read_when` 强制前置条件 + `file` 指针),具体分类内容与动态 Binding 一律下沉到独立 `.md`,避免细节污染判断
-- **只存高价值信息(WRITING.md 内置在 Skill 中)**:写入规范保留在 Skill 包内,不污染用户数据目录;明确拒绝消息记录洗稿、拒绝抄录目标仓库已有 `AGENT.md`/文档、禁止跨层引用,并用非固定位置随机字段故事短句做加载回执验真
+- **双轴分形架构(`concept / fact` × `always / topics / indexes`)**:用通俗术语区分抽象定义与规则(`concept`:概念、关系、边界、流程)和具体实体事实(`fact`:静态配置与既定事实直接存值,易变动态事实 Binding 只存获取契约、现查不落盘),按“适用范围与目的”界定 Global 与 Project,防止项目事实或局部规范倒灌全局;Global、各级分类与每个 Project 目录(`projects/<slug>/`)完全同构,均由 `always` + `topics`(当前层 `.md`) + 可多层嵌套的 `indexes`(子分类 `.yaml`)组成,写入时先顺树向下归位,同层出现相关条目时只向上提炼一层直接父概念聚合成子目录,避免预造空洞大类或单层平铺
+- **只存高价值信息(WRITING.md 内置在 Skill 中)**:写入规范保留在 Skill 包内,不污染用户数据目录;拒绝消息记录洗稿、拒绝抄录目标仓库已有 `AGENT.md`/文档、查重禁止顺手通读无关 `global/*.md`,并用非固定位置随机字段故事短句做加载回执验真
 - **轻量空白骨架**:首次触发自动复制 `assets/skeleton/` 并初始化 Git,随实际使用按需生长
