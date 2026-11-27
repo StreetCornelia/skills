@@ -37,6 +37,6 @@ npx skills add StreetCornelia/skills
 
 跨 Agent、全局维护的个人运行态本体元方法论(数据默认位于 `~/.personal-ontology`,纯 Markdown/YAML + Skill 驱动 Git 版本保护,不预设任何具体工具或业务示例):
 
-- **三档分层渐进加载**:`SKILL.md` 内联完整自检初始化与 L0(`INDEX.yaml` 地图)→ L1(`always` 必读 / `before_action` 关键动作前强制先读 / 命中域入口)→ L2(`on_demand` 用到才读的叶子文件与动态 Binding)读取规则,既不错漏规范又避免上下文膨胀
-- **写前规范门禁**:仅在真正需要写入时读取库内自带的 `WRITING.md` 写入规范,完成知识分诊(稳定性 × 作用域)、合并演进与 Git 快照/提交保护
-- **轻量空白骨架**:首次触发自动复制 `assets/skeleton/` 并初始化 Git,随实际使用按需生长 `global/` 与集中式 `projects/`
+- **同构分层的 YAML + 分类 `.md` 架构**:Global、业务子域与每个 Project 目录(`projects/<slug>/`)完全同构,均由 `always` + `topics`(指向 `.md`) + `indexes`(声明下级可用子 `.yaml` 及其用途)组成;YAML 中只放真正全局/全项目适用的 `always` 规则与地图(`provides` 简洁描述 + 可选 `must_read_when` 强制前置条件 + `file` 指针),具体分类内容与动态 Binding 一律下沉到独立 `.md`,避免细节污染判断
+- **只存高价值信息(WRITING.md 内置在 Skill 中)**:写入规范保留在 Skill 包内,不污染用户数据目录;明确拒绝消息记录洗稿、拒绝抄录目标仓库已有 `AGENT.md`/文档、禁止跨层引用,并用非固定位置随机字段故事短句做加载回执验真
+- **轻量空白骨架**:首次触发自动复制 `assets/skeleton/` 并初始化 Git,随实际使用按需生长

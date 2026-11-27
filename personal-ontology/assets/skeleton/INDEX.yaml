@@ -1,39 +1,44 @@
 # Personal Ontology 全局入口索引
-# 读取时先看本文件，只按命中的 Scope 与意图加载具体文件，不要全量扫描。
-# 写入新条目或新项目时，请同步维护本索引。
-# 重要：各具体文件自己的防伪读短句字段只放在其文件内部，严禁抄写到本索引中。
+# 规则：
+#   1. always 只写“做任何事都必须遵守或知道”的真正全局规则/基础信息。
+#   2. 非 always 的方向/分类（包括动态 Binding、流程规范、专项知识）一律写进独立 .md；
+#      本文件只在 topics 里写清“它能提供什么(provides)、何时必读(must_read_when)、文件在哪(file)”，不写具体内容本身。
+#   3. 当某块业务或知识体系较大时，用 indexes 登记下级可用的子 .yaml，说明各自负责什么、何时进入。
+#   4. 每个项目同样使用 projects/<slug>/INDEX.yaml，内部结构与本文件完全一致（always / topics / indexes）。
+#   5. 严禁把任何 .md 内部的防伪读故事短句抄写到索引中。
 
 version: "1.0"
 
-meta:
-  writing_spec: WRITING.md
+# 1. 全局必遵（做任何事都生效的硬规则/基础信息；不放特定领域细节）
+# always:
+#   - id: <kebab-case>
+#     rule: <简洁、无歧义的全局规则或信息>
+always: []
 
-# 全局层条目索引（随使用按需登记，不预设固定文件）
-# load 取值说明：
-#   - always:        每次触发 Skill 必须无条件立即读取（只放少量全局硬约束）
-#   - before_action: 平时不读，但进入 `before` 指定动作前必须强制先读，严禁跳过
-#   - on_demand:     仅在真正用到对应细节时按需读取
-# 示例结构：
-# global:
-#   - id: <entry-id>
-#     kind: rule | tool | workflow | binding
-#     load: always | before_action | on_demand
-#     before: [<仅 before_action 需要，如 动手编写或修改代码前>]
-#     summary: <一句话说明何时需要读取它及重要性>
-#     triggers: [<触发关键词或意图>]
-#     file: global/<relative-path>
-global: []
+# 2. 全局分类目录（具体规则、SOP、Binding、专项知识放独立 .md，这里只做信息地图）
+# topics:
+#   - id: <kebab-case>
+#     provides: <简洁但不丢失含义的描述：该分类能提供什么信息/规则/Binding，不写内容本身>
+#     must_read_when: <可选：在什么情况下必须先读取该文件、了解哪些知识后才能继续做事>
+#     file: global/<topic>.md
+topics: []
 
-# 集中式项目域索引（随使用按需登记）
-# 小项目可直接用单文件（如 entry: projects/<slug>.md）；
-# 内容变多后升格为目录，entry 指向轻量入口（如 projects/<slug>/README.md），细节下沉到子文件按需读取。
-# 示例结构：
+# 3. 下级可用子 YAML（用于承载业务知识域或复杂专题，避免单个 .md 或主索引膨胀）
+# indexes:
+#   - id: <kebab-case>
+#     provides: <这个子 YAML 负责哪块业务/知识、能提供什么>
+#     triggers: [<进入什么任务/域时再去读取该子 YAML>]
+#     must_read_when: <可选：若进入某动作前必须先查该子 YAML>
+#     file: global/<domain>.yaml   # 或 global/<domain>/INDEX.yaml
+indexes: []
+
+# 4. 集中式项目索引（每个项目一个独立文件夹，内部结构一致：always / topics / indexes）
 # projects:
-#   - slug: <project-slug>
+#   - slug: <kebab-case>
 #     summary: <一句话项目定位>
-#     entry: projects/<project-slug>.md   # 或 projects/<project-slug>/README.md
 #     match:
 #       git_remotes: [<仓库特征子串>]
 #       local_paths: [<本地路径特征>]
 #       aliases: [<常用别名>]
+#     index: projects/<slug>/INDEX.yaml
 projects: []
