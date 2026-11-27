@@ -1,0 +1,39 @@
+# Personal Ontology 全局入口索引
+# 读取时先看本文件，只按命中的 Scope 与意图加载具体文件，不要全量扫描。
+# 写入新条目或新项目时，请同步维护本索引。
+# 重要：各具体文件自己的防伪读短句字段只放在其文件内部，严禁抄写到本索引中。
+
+version: "1.0"
+
+meta:
+  writing_spec: WRITING.md
+
+# 全局层条目索引（随使用按需登记，不预设固定文件）
+# load 取值说明：
+#   - always:        每次触发 Skill 必须无条件立即读取（只放少量全局硬约束）
+#   - before_action: 平时不读，但进入 `before` 指定动作前必须强制先读，严禁跳过
+#   - on_demand:     仅在真正用到对应细节时按需读取
+# 示例结构：
+# global:
+#   - id: <entry-id>
+#     kind: rule | tool | workflow | binding
+#     load: always | before_action | on_demand
+#     before: [<仅 before_action 需要，如 动手编写或修改代码前>]
+#     summary: <一句话说明何时需要读取它及重要性>
+#     triggers: [<触发关键词或意图>]
+#     file: global/<relative-path>
+global: []
+
+# 集中式项目域索引（随使用按需登记）
+# 小项目可直接用单文件（如 entry: projects/<slug>.md）；
+# 内容变多后升格为目录，entry 指向轻量入口（如 projects/<slug>/README.md），细节下沉到子文件按需读取。
+# 示例结构：
+# projects:
+#   - slug: <project-slug>
+#     summary: <一句话项目定位>
+#     entry: projects/<project-slug>.md   # 或 projects/<project-slug>/README.md
+#     match:
+#       git_remotes: [<仓库特征子串>]
+#       local_paths: [<本地路径特征>]
+#       aliases: [<常用别名>]
+projects: []

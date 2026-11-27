@@ -21,33 +21,6 @@ npx skills add StreetCornelia/skills
 
 适合"要不要 / 该不该 / A 还是 B / 这个想法靠谱吗"这类带倾向的决策场景。涉及不可逆决策时,会在行动步骤里强制加入低成本的可逆验证。
 
-### dialog-map — 对话脑图与决策记录
-
-把对话里最先消失、又最难重建的东西留下来:代码在 git 里、文件在磁盘上,只有"为什么走这条路、否决了什么、依据的约束是什么"随上下文窗口一起蒸发。本 skill 增量维护一份 `.claude/dialog-map.md`:
-
-- **脑图**(嵌套列表):管结构,节点带状态标记 `✓` 已定 / `✗` 已否决 / `?` 待决 / `!` 约束,被否决的节点保留不删
-- **决策记录**:管"为什么",每条含决定、理由、否决了哪些备选、以及**失效条件**(什么变化会让这个决定需要重审)
-- **待决问题 / 压缩时间线**:未解的悬置项,以及已入图段落收敛成的一行摘要
-
-增量更新:靠文件顶部的"更新水位"只处理新内容,多次触发不产生重复节点。筛选标准只有一条——它会随上下文消失且未来会被再次需要吗?执行流水和礼节性往返不记,宁可空也不灌水。
-
-**为什么是嵌套列表而不是 Mermaid**:实测四种环境(Claude Code 终端、Claude Desktop 的 Claude Code 标签页、Claude Artifact、另一个 Markdown 渲染视图),只有嵌套列表处处出图——mermaid 在两个终端类客户端显示成源码,内联 SVG 更窄。存储层取客户端交集,展示层才取并集:想看放射状图时现场生成(默认 mermaid),文件里不存第二份结构。矩阵见 [references/rendering.md](dialog-map/references/rendering.md),重测工具见下面的 render-probe。
-
-触发时机以 `/compact` **之前**和开新会话继续同一主题时**先读它**价值最高。附三种 Claude Code hook 接法(每 N 轮提醒 / 压缩前落盘 / 新会话读回)与计数脚本,见 [references/auto-trigger.md](dialog-map/references/auto-trigger.md)。
-
-### sub-agent — 子 Agent 编排
-
-强制把当前请求的实际执行工作交给子 Agent 完成,主 Agent 只做编排者(拆分、调度、协调、验收、汇总),不亲自执行实质性任务:
-
-- 任务可拆分时,默认启动多个子 Agent 并行执行(调查、实现、测试、审查、方案比较)
-- 子任务指令必须自包含:完整上下文、绝对路径、边界、输出契约,不依赖主对话的指代
-- 每个子 Agent 有清晰、互斥、可验收的职责;共享文件按所有权划分或用 worktree 隔离,避免写入冲突
-- 只有存在真实输入依赖时才串行;结果不达标时由原子 Agent 补救、修正指令重派或另派子 Agent 复核,失败不静默降级
-- 用户指定的编排方案(数量、分工、模型、顺序)始终优先于默认策略
-- 规则与具体工具解耦,附 Claude Code 等环境的机制映射
-
-通过 `$sub-agent` 显式调用,或明确要求本次任务采用子 Agent 模式时触发。
-
 ### speak-human — 说人话
 
 调用它等于说"上一条重写"。一套工具无关的输出规则:先结论后理由,每个判断句要能指向可核对的来源(命令输出、某文件某行、对方原话),指不出来就标"推测",比喻不许出现在论证位置。默认动作是按规则重写刚才那段并输出可直接用的版本,不输出"我改了哪几处"。
@@ -60,10 +33,10 @@ npx skills add StreetCornelia/skills
 
 说要安装时,`scripts/install.sh` 无参数就探测当前环境并写入:运行时环境变量命中(`CLAUDECODE`、`CURSOR_TRACE_ID`)就装,项目里已有 `AGENTS.md` / `.cursor/` / `.github/copilot-instructions.md` / `GEMINI.md` / `CLAUDE.md` 也装,只有 home 目录痕迹(`~/.codex`、`~/.gemini`)只报告不装——那是全局配置。支持 `print`(粘到任何网页版对话框)、`claude-style`、`claude-md`、`agents-md`、`codex-global`、`cursor`、`copilot`、`gemini`。Markdown 类目标用标记块包住,重复运行只替换块内内容。哪些位置经过本机核对、哪些是按公开约定写的,SKILL.md 里逐条标了。
 
-## 工具
+### personal-ontology — 个人运行态本体(元 Skill)
 
-### render-probe — 作图语法渲染探针
+跨 Agent、全局维护的个人运行态本体元方法论(数据默认位于 `~/.personal-ontology`,纯 Markdown/YAML + Skill 驱动 Git 版本保护,不预设任何具体工具或业务示例):
 
-不是 skill,是个可复用的诊断工具。[render-probe/probe.md](render-probe/probe.md) 把同一棵树写成四种形式(Mermaid 代码块、内联 SVG、`![](x.svg)` 文件引用、嵌套列表),每个探针下面注明"通过长什么样、不通过长什么样",在任意客户端打开一次就知道它支持哪种语法。文件末尾有实测结果表。
-
-用法是**看列不看行**:哪一列在你实际会用到的客户端里全绿,那一列就是长期文件的存储格式;覆盖面最广的列(而非最好看的列)作为默认展示格式。加了新客户端就再跑一次——渲染能力一直在变,结论会过期。
+- **三档分层渐进加载**:`SKILL.md` 内联完整自检初始化与 L0(`INDEX.yaml` 地图)→ L1(`always` 必读 / `before_action` 关键动作前强制先读 / 命中域入口)→ L2(`on_demand` 用到才读的叶子文件与动态 Binding)读取规则,既不错漏规范又避免上下文膨胀
+- **写前规范门禁**:仅在真正需要写入时读取库内自带的 `WRITING.md` 写入规范,完成知识分诊(稳定性 × 作用域)、合并演进与 Git 快照/提交保护
+- **轻量空白骨架**:首次触发自动复制 `assets/skeleton/` 并初始化 Git,随实际使用按需生长 `global/` 与集中式 `projects/`
