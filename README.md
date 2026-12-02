@@ -35,8 +35,10 @@ npx skills add StreetCornelia/skills
 
 ### personal-ontology — 个人运行态本体(元 Skill)
 
-跨 Agent、全局维护的个人运行态本体元方法论(数据默认位于 `~/.personal-ontology`,纯 Markdown/YAML + Skill 驱动 Git 版本保护,不预设任何具体工具或业务示例):
+跨 Agent、全局维护的个人运行态本体元方法论(数据默认位于 `~/.personal-ontology`,纯 Markdown/YAML + Skill 驱动 Git 版本保护,不预设任何具体工具或业务示例),将**用(读取) / 写(复盘) / 理(归集)**彻底分离:
 
-- **双轴分形架构(`concept / fact` × `always / topics / indexes`)**:用通俗术语区分抽象定义与规则(`concept`:概念、关系、边界、流程)和具体实体事实(`fact`:静态配置与既定事实直接存值,易变动态事实 Binding 只存获取契约、现查不落盘),按“适用范围与目的”界定 Global 与 Project,防止项目事实或局部规范倒灌全局;Global、各级分类与每个 Project 目录(`projects/<slug>/`)完全同构,均由 `always` + `topics`(当前层 `.md`) + 可多层嵌套的 `indexes`(子分类 `.yaml`)组成,写入时先顺树向下归位,同层出现相关条目时只向上提炼一层直接父概念聚合成子目录,避免预造空洞大类或单层平铺
-- **只存高价值信息(WRITING.md 内置在 Skill 中)**:写入规范保留在 Skill 包内,不污染用户数据目录;拒绝消息记录洗稿、拒绝抄录目标仓库已有 `AGENT.md`/文档、查重禁止顺手通读无关 `global/*.md`,并用非固定位置随机字段故事短句做加载回执验真
+- **双轴分形架构(`concept / fact` × `always / topics / indexes`)**:用通俗术语区分抽象定义与规则(`concept`:概念、关系、边界、流程)和具体实体事实(`fact`:静态配置与既定事实直接存值,易变动态事实 Binding 只存获取契约、现查不落盘),按“适用范围与目的”界定 Global 与 Project,防止项目事实或局部规范倒灌全局;Global、各级分类与每个 Project 目录(`projects/<slug>/`)完全同构,并用非固定位置随机字段故事短句做加载回执验真
+- **日常读取极简化(`SKILL.md`)**:日常工作只管按同构协议准确读取前提,不背负沉淀或整理的心智包袱
+- **独立复盘与 TBox 提纯(`REFLECT.md`)**:需要复盘对话时由全新子 Agent 独立查看去噪后的原始会话与关键结果文件,0 提取完全正常;区分 ABox 单次任务细节与跨场合复用的 TBox 默认层(客观前提、动态契约、决策边界、个人风格与交付标准、概念口径)
+- **独立存量梳理与归集(`CURATE.md`) + 落盘契约(`WRITING.md`)**:把剪枝、合并、拆分和自底向上只提一层的父概念归集抽成单独的梳理动作,确认后按 `WRITING.md` 落盘并做 Git 保护
 - **轻量空白骨架**:首次触发自动复制 `assets/skeleton/` 并初始化 Git,随实际使用按需生长
