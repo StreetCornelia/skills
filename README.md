@@ -33,15 +33,16 @@ npx skills add StreetCornelia/skills
 
 说要安装时,`scripts/install.sh` 无参数就探测当前环境并写入:运行时环境变量命中(`CLAUDECODE`、`CURSOR_TRACE_ID`)就装,项目里已有 `AGENTS.md` / `.cursor/` / `.github/copilot-instructions.md` / `GEMINI.md` / `CLAUDE.md` 也装,只有 home 目录痕迹(`~/.codex`、`~/.gemini`)只报告不装——那是全局配置。支持 `print`(粘到任何网页版对话框)、`claude-style`、`claude-md`、`agents-md`、`codex-global`、`cursor`、`copilot`、`gemini`。Markdown 类目标用标记块包住,重复运行只替换块内内容。哪些位置经过本机核对、哪些是按公开约定写的,SKILL.md 里逐条标了。
 
-### personal-ontology — 个人运行态本体(元 Skill)
+### [personal-ontology](personal-ontology/SKILL.md) — 跨 Agent 的个人知识库与私有 Skills
 
-跨 Agent、全局维护的个人运行态本体元方法论(数据默认位于 `~/.personal-ontology`,纯 Markdown/YAML + Skill 驱动 Git 版本保护,不预设任何具体工具或业务示例),将**用(读取) / 写(复盘) / 理(归集)**彻底分离:
+让不同 Agent 沿用你的偏好、项目约定和工作方法。知识库独立于代码仓库，默认放在 `~/.personal-ontology`，也可以用 `PERSONAL_ONTOLOGY_HOME` 指定其他目录。用 Markdown 写正文，用 `INDEX.yaml` 说明何时读取知识、何时调用能力。
 
-- **双轴分形架构(`concept / fact` × `always / topics / indexes`)**:用通俗术语区分抽象定义与规则(`concept`:概念、关系、边界、流程)和具体实体事实(`fact`:静态配置与既定事实直接存值,易变动态事实 Binding 只存获取契约、现查不落盘),按“适用范围与目的”界定 Global 与 Project,防止项目事实或局部规范倒灌全局;Global、各级分类与每个 Project 目录(`projects/<slug>/`)完全同构,并用非固定位置随机字段故事短句做加载回执验真
-- **日常读取极简化(`SKILL.md`)**:日常工作只管按同构协议准确读取前提,不背负沉淀或整理的心智包袱
-- **独立复盘与 TBox 提纯(`REFLECT.md`)**:需要复盘对话时由全新子 Agent 独立查看去噪后的原始会话与关键结果文件,0 提取完全正常;区分 ABox 单次任务细节与跨场合复用的 TBox 默认层(客观前提、动态契约、决策边界、个人风格与交付标准、概念口径)
-- **独立存量梳理与归集(`CURATE.md`) + 落盘契约(`WRITING.md`)**:把剪枝、合并、拆分和自底向上只提一层的父概念归集抽成单独的梳理动作,确认后按 `WRITING.md` 落盘并做 Git 保护
-- **轻量空白骨架**:首次触发自动复制 `assets/skeleton/` 并初始化 Git,随实际使用按需生长
+- **日常使用**。Agent 根据当前任务和下一步动作按需读取。比如从讨论方案转到发布时，再检查项目验收条件和推送授权。日常读取不修改知识库。
+- **维护知识**。明确要求记录时按[写入流程](personal-ontology/references/writing.md)处理。[复盘](personal-ontology/references/reflect.md)会检查已有知识为何没能指导正确行动，[整理](personal-ontology/references/curate.md)用于合并重复内容、核实旧记录和修正触发条件。
+- **复用方法**。可独立调用的工作流程可以作为[私有 Skill](personal-ontology/references/private-skills.md)保存在个人库中，按需加载。
+- **迁移旧库**。按[迁移说明](personal-ontology/references/migrate.md)理解原有内容、重组索引、保留增量并验证。旧库可以没有标准索引，支持先在副本演练。
+
+首次使用可请 Agent「帮我在默认目录初始化个人知识库」。已有库可以直接说「先在副本里把旧库迁到当前结构，列出无法确定的归属，保留原库」。
 
 ### apple-mail — 本机 Apple Mail 读写
 

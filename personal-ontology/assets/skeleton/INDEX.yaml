@@ -1,52 +1,15 @@
-# Personal Ontology 入口索引
-# 双轴设计：
-#   1) 知识性质：只分两类——concept（抽象概念/关系/规则/流程）与 fact（具体事实/配置，含动态获取事实 Binding），
-#      严禁把某个具体项目的事实配置写进全局抽象规则里。
-#   2) 加载调度与层级聚合：always（本域无条件必读）→ topics（当前层单文件 .md）→ indexes（下级分类子目录 .yaml）。
-# 规则：
-#   - 不预先臆造大类，也不在同一层无限平铺；写入时先顺 indexes 向下找最贴切的子层，同层出现相关条目时再向上提炼一层直接父概念聚合成子目录。
-#   - 严禁把任何 .md 内部的防伪读故事短句抄写到索引中。
-
-version: "1.0"
-
-# 1. 本域必读（做任何事都要遵守或知道的核心定义、规则或关键静态事实；动态事实不放这里）
-# always:
-#   - id: <kebab-case>
-#     kind: concept | fact
-#     content: <简洁、无歧义的核心定义、规则或静态事实>
+# 每个 file 相对当前索引。只在确有内容时创建主题、领域或能力。
+version: 2
+receipt: normal
 always: []
-
-# 2. 当前层单文件补充（同一主题多个相关条目可在同一 .md 内用多个 `##` 分节；这里只写地图）
-# kind 取值：
-#   - concept : 抽象定义、关系边界、通用规则、工作流程等（“这类事物怎么理解与处理”）
-#   - fact    : 具体实体、项目/环境配置、既定事实等（“某一个具体对象实际是什么”）；
-#               若为易变/实时动态事实（Binding），加 dynamic: true，只存读取契约、不存实时结果
-#   - mixed   : 仅当一个小主题文件内暂用多个 `##` 节同时包含不同性质时使用，后续变大再拆分
-# topics:
-#   - id: <topic-id>
-#     kind: concept | fact | mixed
-#     dynamic: true   # 可选，仅动态获取事实（Binding）时标注
-#     provides: <简洁但不丢失含义的描述：该文件能提供什么，不写内容本身>
-#     must_read_when: <可选：什么情况下继续做事前必须先读该文件>
-#     file: <relative-path>.md
 topics: []
-
-# 3. 下级分类目录 / 独立子域（内部结构完全同构：always / topics / indexes，支持多层嵌套）
-# indexes:
-#   - id: <category-id>
-#     provides: <该分类覆盖什么范围、能提供哪类概念或事实>
-#     triggers: [<进入什么任务/域时再去读该子 YAML>]
-#     must_read_when: <可选：什么动作前必查该子 YAML>
-#     file: <relative-dir>/INDEX.yaml
 indexes: []
-
-# 4. 集中式项目索引（每个项目独立目录，内部结构同构：always / topics / indexes）
-# projects:
-#   - slug: <kebab-case>
-#     summary: <一句话项目定位>
-#     match:
-#       git_remotes: [<仓库特征子串>]
-#       local_paths: [<本地路径特征>]
-#       aliases: [<常用别名>]
-#     index: projects/<slug>/INDEX.yaml
-projects: []
+# 例如在 indexes 中登记私有能力清单和项目清单：
+#   - id: skills
+#     provides: 可调用的私有工作方法
+#     discover: true
+#     file: skills/INDEX.yaml
+#   - id: projects
+#     provides: 项目标识与上下文
+#     must_read_when: 涉及具体项目或仓库时
+#     file: projects/INDEX.yaml

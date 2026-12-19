@@ -1,63 +1,35 @@
 ---
 name: personal-ontology
-description: >-
-  跨 Agent、全局维护的个人运行态本体（~/.personal-ontology）元 Skill。
-  将“用（读取）”“写（复盘提纯）”“理（归集梳理）”彻底分离：
-  日常新对话开始实质性工作前优先触发，只负责按同构层级协议（INDEX.yaml → always / topics / indexes / projects）准确读取前提并输出回执，不背负沉淀或整理心智；
-  仅当用户明确要求复盘对话时，由全新子 Agent 读取 REFLECT.md 独立查看原始对话与结果文件并提纯可复用的规则、前提与个人风格；
-  仅当用户要求梳理、合并、拆分或归集存量知识时，按 CURATE.md 执行；确认落盘时按 WRITING.md 执行并做 Git 保护。
+description: >
+  跨 Agent 使用用户自己的长期知识、项目背景、资源和私有 Skills。开始实质性协作、接手项目、
+  进入受约束的操作或需要个人偏好时，按需读取相关前提。支持记忆、复盘、整理，以及将不同结构的旧 Ontology 知识库迁入当前版本。
 ---
 
-# Personal Ontology（个人运行态本体）
+# Personal Ontology
 
-它为你接入一个独立于具体代码仓库、跨 Agent 通用的**个人运行态外部大脑**（默认 `~/.personal-ontology`，可用 `PERSONAL_ONTOLOGY_HOME` 覆盖）。
+先确定本次使用的库。用户明确指定的目录优先，其次是环境变量 `PERSONAL_ONTOLOGY_HOME`，未设置时才用 `~/.personal-ontology`。固定解析后的绝对路径，传给脚本和受托 Agent。指定的副本缺失、不可读或损坏时报告原因，绝不回退到另一个库。日常读取不建库、不初始化 Git、不顺手整理或提议写入。
 
-本 Skill 严格分离三种使用场景：**日常干活只管按契约“用”**，不背负“怎么写、怎么整理”的心智负担；“复盘提纯”和“归集梳理”只在明确需要时分别走独立流程。
+用户要求迁移时直接走下方维护路由，源库可以没有当前格式的索引。
 
-## 日常执行原则（“用”的场景）
+## 使用当前任务需要的知识
 
-1. **按同构协议渐进读取并给回执**：读根 `INDEX.yaml` → 生效 `always` → 只看 `topics` 与 `indexes` 的 `provides` / `must_read_when` 决定是否打开对应 `.md` 或下级 `.yaml` → 命中当前项目则进入 `projects/<slug>/INDEX.yaml` 跑同一套流程；完成读取后用极简一行输出加载回执。
-2. **严守边界、绝不乱读**：未命中需求与 `must_read_when` 时不打开无关 `.md`，不被细节污染判断。
-3. **动态事实现查不落盘**：读到标为动态获取（Binding / `dynamic: true`）的 `fact` `.md` 后，按契约现场获取，**严禁把实时结果写进磁盘**。
-4. **干活期间不主动操心写入**：正常执行任务过程中，不要顺手扫描或思考“有什么能记进本体”，**严禁自作主张提议写入、修改任何本体文件或 commit**。
+1. 开始实质性任务时读库根 `INDEX.yaml`。应用当前层 `always[].content`，进入标有 `discover: true` 的轻量索引（例如私有能力清单）。仅发现清单不执行其中的能力。与个人背景无关的简单问答无需启动本流程。
+2. 按当前目标和**下一步动作**检查已进入的各级索引。命中 `must_read_when` 时先读，然后再做。需要 `provides` 时按需打开。`topics` 指向正文，`indexes` 指向遵循同一协议的子索引。每个 `file` 相对声明它的索引解析，只在所选库内读取。未命中的正文不预读。
+3. 涉及具体项目时进入项目清单，用目标仓库的远端、规范化的本地路径（含子目录）或明确别名匹配 `projects[].match`。以用户指定的目标为先，避免用当前目录替代目标。冲突时核对，禁止按模糊子串猜项目。进入命中项的 `file`。需要 `resources[].role` 指明的资源时，用 `ref` 在库根的 `resources/INDEX.yaml` 查同名主题，只读相关档案。
+4. 对 `skills`，按 `use_when` 选用，命中 `must_use_when` 时执行。打开对应 `file`，按该 SKILL.md 相对路径加载支持材料。权限、递归与同名冲突见 [私有能力](references/private-skills.md)。
+5. 讨论转为实施、提交转为推送、目标项目改变或准备交付时，重新检查触发条件。先核实授权和项目验收条件，确需执行时再取身份或环境信息。复用本阶段已读资料，遇到循环调用停止该分支并说明。前置要求缺失时暂停受影响的动作，继续能独立完成的部分。
 
-## 场景路由（“写”与“理”的场景）
+事实提供前提，概念约定含义，偏好决定默认选择，约束限制行为，决策在原条件成立时沿用。在当前权限内优先遵循用户本次明确要求。项目特例优先于通用偏好，不能用特例推导额外授权。项目现状查仓库，实时状态按需现场核实。动态查询只按已授权的只读方式进行，改变状态的操作另行确认。禁止持久化实时查询结果。记录与证据冲突时说明影响，日常不改旧记录。
 
-- **对话复盘与经验提取**（用户明确要求复盘当前/历史对话、看有没有值得写入本体的内容时）：
-  **不要在主上下文里凭记忆总结，也不要预先整理好候选喂给子 Agent**。立即拉起一个**全新子 Agent**，只把以下两项交给它，由它独立完成：
-  1. 当前对话记录的定位方式（或明确路径）与本 Skill 目录下的 `REFLECT.md`；
-  2. 目标本体入口 `$ONTOLOGY_DIR/INDEX.yaml`（及命中项目的 `INDEX.yaml`）。
-  *(若当前运行环境确实无法访问磁盘会话记录或不支持子 Agent，才在主对话内严格按 `REFLECT.md` 的思考模型降级执行。)*
-- **存量梳理与归集重构**（用户要求整理、合并、拆分或向上归集现有本体时）：
-  读取本 Skill 目录下的 `CURATE.md`（建议在干净的独立会话或子 Agent 中执行），先出重构对照方案并获用户确认后再动文件。
-- **用户本轮已明确单点指令**（例如直接下令“记住 X 规则/事实”）：
-  无需走对话复盘，直接读取 `WRITING.md` 与目标 `INDEX.yaml`，确认归属层级与加载方式无歧义后按确认流程落盘。
+根 `receipt` 默认为 `normal`，在影响判断时简述依据。`audit` 或用户要求核验时，简列实际读取的相对路径、触发原因、应用结果和文件中实际见到的验读短句（如有）。区分发现、读取和执行，不虚报。不要展示敏感值。
 
----
+## 维护路由
 
-## 一、运行前自检：自动建库与 Git 初始化
+- **明确记住或修正**：查 [归属与索引](references/knowledge.md) 和目标主题，按 [写入](references/writing.md) 执行。
+- **复盘对话**：按 [复盘](references/reflect.md) 独立核对原始材料，允许零变动。
+- **整理当前库、排查漏读**：按 [整理](references/curate.md) 盘点授权范围，先给新旧对照。
+- **迁移旧库、导入其他结构或启用已测试副本**：按需读取 [迁移](references/migrate.md)，理解原有知识及其用途，按当前协议重组、合并增量并验证。
+- **私有能力**：创建、调整或合并前读 [私有能力](references/private-skills.md)。
+- **明确要求初始化或校验**：以本 Skill 目录为基准运行 `python3 scripts/init.py <新目录>` 或 `python3 scripts/validate.py <库目录>`。后者只读，需 Python 3.9+ 与 PyYAML 6（可用 `uv run scripts/validate.py <库目录>`）。使用方式、Git 与写入授权见 [写入](references/writing.md)。
 
-每次使用本 Skill 进行读或写之前，先检查目标目录 `ONTOLOGY_DIR="${PERSONAL_ONTOLOGY_HOME:-$HOME/.personal-ontology}"`：
-
-- **目录不存在**：自动创建 `$ONTOLOGY_DIR`，将本 Skill 下的 `assets/skeleton/.`（含 `.gitignore` 等隐藏文件）完整复制进去，随后在 `$ONTOLOGY_DIR/INDEX.yaml` 内部不固定位置增加一个**随机名称字段**（提取关键词写一句 10 个字以内、与业务无关的带故事性短句），最后执行 `git -C "$ONTOLOGY_DIR" init`、`git add -A`，提交初始基线 `chore: initialize personal ontology`。
-- **目录存在但无 `.git`**：若缺少 `.gitignore` 则从 `assets/skeleton/.gitignore` 补入，随后执行 `git init`、`git add -A` 与基线提交 `chore: initialize git baseline for existing ontology`。
-- **异常边界**：若新环境未配置 git 身份或受限沙箱无法访问签名代理（如 SSH/GPG agent socket），向用户请求宿主机权限或确认身份配置后再提交，禁止静默绕过签名策略。
-
----
-
-## 二、同构读取协议（Global、大类子域与 Project 完全一致）
-
-对任意层级的 `INDEX.yaml`（先读根 `$ONTOLOGY_DIR/INDEX.yaml`；若命中 `indexes` 中的子 `.yaml` 或命中 `projects` 中的 `projects/<slug>/INDEX.yaml`，对其同样执行本协议），统一按以下四步处理：
-
-1. **生效 `always`**：将当前 YAML 中 `always:` 的核心 `concept` / 静态 `fact` 直接纳入上下文。
-2. **评估 `topics` 与 `indexes`（不预读无关文件）**：
-   - 查看每项的 `kind`（`concept` 抽象定义与规则 / `fact` 具体事实，若带 `dynamic: true` 则为动态 Binding）、`provides`（简洁但不失真的说明）和可选的 `must_read_when`：
-     - **命中 `must_read_when`**：只要即将进入其描述的情境/动作，**必须在继续做事之前先读取该 `file`**（若为子 `.yaml`，则递归按本协议加载），严禁跳过；
-     - **命中 `provides` / `triggers` 需求**：执行过程中确实需要该大类或子域提供的信息时，再打开对应 `.md` 或下级 `.yaml`；
-     - **未命中**：只记住“下面有这个类别可提供某类信息”，不打开正文，不被细节污染判断。
-   - **项目内文件提示**：目标仓库自有的 `AGENT.md` / `README.md` 在仓库内直接读，不在本体里重复读。
-3. **执行动态 `fact`（Binding，如需实时状态）**：
-   - 检查 `safety`：`read_only` 直接按适配器（如 MCP/CLI）现场获取并解读；`mutating` 先向用户确认；占位状态如实提示，**绝不持久化实时结果**。
-4. **加载回执（基于隐藏故事短句的可验证性）**：
-   - 每份 `INDEX.yaml` 及每个 `.md` 内部（位置与字段名均不固定）都藏有一个**随机命名字段**，其值为一句**10 个字以内、与业务无关的带故事性短句**。
-   - 完成读取后（或新打开了某个子 `.yaml` / `.md` 时），在回复中用极简一行列出实际读取的文件与各自找出的短句（例如 `[ontology] loaded: INDEX.yaml(<短句>), global/x.md(<短句>)`）；**严禁未读取就猜测或编造短句**。
+遇到旧版 `version: "1.0"` 时，按 [兼容规则](references/knowledge.md#旧库读取) 只读使用。升级需明确授权，禁止静默改格式。
