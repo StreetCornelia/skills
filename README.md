@@ -10,6 +10,12 @@ npx skills add StreetCornelia/skills
 
 ## Skills 列表
 
+### [project-development](project-development/SKILL.md) — 项目开发协作
+
+从眼前的业务或工程问题切入，按用户指定的范围讨论、设计或实现。用户纠偏后，沿着原来的业务过程追查受影响的决定，把仍然有效的要求带进领域模型、系统协作、代码和实际验收。
+
+[复核方法](project-development/references/review.md)说明如何从对话恢复验收依据，再从使用入口和实现两侧检查结果。维护者可参阅[验证说明](tests/project-development/README.md)。
+
 ### steelman — 双向钢人论证
 
 面临选择、决策,或想深度检验一个想法时,不直接给答案,而是分两轮走完一个结构化的论证流程:

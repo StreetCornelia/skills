@@ -1,0 +1,4 @@
+interface:
+  display_name: "项目开发协作"
+  short_description: "从眼前的业务或工程问题切入，推演设计、解释代码并按需实现与验收"
+  default_prompt: "用 $project-development 陪我推敲当前问题。沿一个真实场景讲清依据、取舍和结果，按我指定的范围讨论或落地。"
