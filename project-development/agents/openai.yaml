@@ -1,4 +1,4 @@
 interface:
-  display_name: "项目开发协作"
-  short_description: "从业务推演、领域建模到 Web 与 Agent CLI 交互设计、代码实现和验收"
-  default_prompt: "用 $project-development 陪我推敲当前问题。沿一个真实场景讲清依据、取舍和结果，按我指定的范围讨论或落地。"
+  display_name: "项目工程实施"
+  short_description: "按已确认的项目约定实施代码变更、排查故障并验证交付结果"
+  default_prompt: "用 $project-development 实施已确认的改动并验证实际结果。"

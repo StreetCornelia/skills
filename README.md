@@ -14,11 +14,13 @@ npx skills add StreetCornelia/skills
 
 在 macOS 上用 [spcli](https://github.com/StreetCornelia/spotify-cli) 控制 Spotify 播放、搜索音乐、切换设备和管理歌单。请先安装 Spotify 桌面版并登录。Skill 会检查 `spcli` 是否已安装，缺少时通过 Homebrew 安装 `StreetCornelia/tap/spcli`。
 
-### [project-development](project-development/SKILL.md) — 项目开发协作
+### [project-development](project-development/SKILL.md) — 项目工程实施
 
-从眼前的业务或工程问题切入，按用户指定的范围讨论、设计或实现。用户纠偏后，沿着原来的业务过程追查受影响的决定，把仍然有效的要求带进领域模型、系统协作、代码和实际验收。
+用于工程实施、编码、协议接入、排障和交付验证。自由讨论和方案探索无需预先加载。
 
-[复核方法](project-development/references/review.md)说明如何从对话恢复验收依据，再从使用入口和实现两侧检查结果。维护者可参阅[验证说明](tests/project-development/README.md)。
+### [project-review](project-review/SKILL.md) — 独立项目审核
+
+主会话按需要选择视角，委托独立审核者显式加载 `$project-review`。各自只读核对并回报，允许零发现。分歧可以交流，主会话负责最终判断。触发与委托由宿主协作规则管理。参见[验证说明](tests/project-development/README.md)。
 
 ### steelman — 双向钢人论证
 

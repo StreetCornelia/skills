@@ -1,0 +1,6 @@
+interface:
+  display_name: "独立项目审核"
+  short_description: "供受委托的独立审核者从指定视角核对原始依据和实际后果"
+  default_prompt: "作为受委托的独立审核者，使用 $project-review 从指定视角核对材料并将发现交回主会话。"
+policy:
+  allow_implicit_invocation: false

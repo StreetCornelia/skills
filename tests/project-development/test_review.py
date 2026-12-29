@@ -6,7 +6,7 @@ import sys
 import unittest
 from unittest.mock import Mock, patch
 
-SCRIPTS = Path(__file__).resolve().parents[2] / "project-development" / "scripts"
+SCRIPTS = Path(__file__).resolve().parents[2] / "project-review" / "scripts"
 sys.path.insert(0, str(SCRIPTS))
 import review_turn as review
 
@@ -77,8 +77,21 @@ class Evidence(unittest.TestCase):
         self.assertIn("intent", ask.call_args.args[0])
         self.assertNotIn("draft-only", ask.call_args.args[0])
 
+    def test_review_only_returns_findings(self):
+        data = dict(history=[dict(role="user", content="intent", private="hidden")],
+                    draft="original", focus="ownership", ignored="hidden")
+        for response in ("[]", "ownership conflict"):
+            ask = Mock(return_value=response)
+            result = review.review(data, ask)
+            self.assertEqual(result, {"status": "unverified", "findings": response})
+            self.assertEqual(data["draft"], "original")
+            ask.assert_called_once()
+            prompt = ask.call_args.args[0]
+            self.assertNotIn("hidden", prompt)
+            self.assertEqual(json.loads(prompt.splitlines()[-1])["focus"], "ownership")
+
     def test_cli_requires_explicit_provider_and_one_mode(self):
-        for flags in (["--delivery"], ["--claude", "--delivery", "--before-code"]):
+        for flags in (["--delivery"], ["--claude", "--rebuild"], ["--claude", "--delivery", "--before-code"]):
             with self.subTest(flags=flags):
                 result = subprocess.run([sys.executable, "-B", review.__file__, *flags],
                                         input="{}", text=True, capture_output=True, timeout=5)
