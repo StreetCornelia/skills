@@ -49,7 +49,7 @@ npx skills add StreetCornelia/skills
 
 让不同 Agent 沿用你的偏好、项目约定和工作方法。知识库独立于代码仓库，默认放在 `~/.personal-ontology`，也可以用 `PERSONAL_ONTOLOGY_HOME` 指定其他目录。用 Markdown 写正文，用 `INDEX.yaml` 说明何时读取知识、何时调用能力。
 
-- **日常使用**。Agent 根据当前任务和下一步动作按需读取。比如从讨论方案转到发布时，再检查项目验收条件和推送授权。日常读取不修改知识库。
+- **日常使用**。加载此版 Skill 后，Agent 在收到新消息、恢复对话和执行受约束的操作前用 [fingerprint.py](personal-ontology/scripts/fingerprint.py) 检查本地内容。发现变化就从根索引按当前任务重读。保存后即可生效，Git 提交仅用于备份和追溯。每条对话独立记住指纹，空闲时不轮询。仅加载过旧版 Skill 的对话需先加载新版。
 - **维护知识**。明确要求记录时按[写入流程](personal-ontology/references/writing.md)处理。[复盘](personal-ontology/references/reflect.md)会检查已有知识为何没能指导正确行动，[整理](personal-ontology/references/curate.md)用于合并重复内容、核实旧记录和修正触发条件。
 - **复用方法**。可独立调用的工作流程可以作为[私有 Skill](personal-ontology/references/private-skills.md)保存在个人库中，按需加载。
 - **迁移旧库**。按[迁移说明](personal-ontology/references/migrate.md)理解原有内容、重组索引、保留增量并验证。旧库可以没有标准索引，支持先在副本演练。

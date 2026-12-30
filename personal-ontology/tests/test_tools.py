@@ -43,6 +43,85 @@ class ToolTest(unittest.TestCase):
         self.run_tool("validate", self.base / "absent", ok=False)
         self.assertFalse((self.base / "absent").exists())
 
+    def fingerprint(self, *args):
+        output = self.run_tool("fingerprint", *args).stdout
+        self.assertRegex(output, r"^[0-9a-f]{64}\n$")
+        return output.strip()
+
+    def test_fingerprint_local_edits_without_git(self):
+        self.entry.write_text("version: 2\ntopics: [{id: a, provides: x, file: a.md}]")
+        topic = self.root / "a.md"
+        topic.write_text("北仓 47")
+        before = topic.stat()
+        original = self.fingerprint()
+        self.assertEqual(original, self.fingerprint(self.root))
+        self.assertEqual(set(self.root.iterdir()), {self.entry, topic, self.root / ".gitignore"})
+        topic.write_text("南仓 83")
+        os.utime(topic, ns=(before.st_atime_ns, before.st_mtime_ns))
+        self.assertNotEqual(original, self.fingerprint())
+        topic.write_text("北仓 47")
+        self.assertEqual(original, self.fingerprint())
+        self.entry.write_text("version: 2")
+        self.assertNotEqual(original, self.fingerprint())
+
+    def test_fingerprint_private_skill_and_renames(self):
+        original = self.fingerprint()
+        folder = self.root / "skills" / "demo" / "scripts"
+        folder.mkdir(parents=True)
+        script = folder / "run.py"
+        script.write_bytes(b"pass")
+        added = self.fingerprint()
+        self.assertNotEqual(original, added)
+        script.write_bytes(b"exit()")
+        edited = self.fingerprint()
+        self.assertNotEqual(added, edited)
+        moved = script.rename(folder / "start.py")
+        self.assertNotEqual(edited, self.fingerprint())
+        moved.unlink()
+        self.assertEqual(original, self.fingerprint())
+
+    def test_fingerprint_includes_topics_in_hidden_directories(self):
+        for name in (".cache", "__pycache__", ".DS_Store"):
+            with self.subTest(directory=name):
+                folder = self.root / name
+                folder.mkdir()
+                self.entry.write_text("version: 2\ntopics:\n"
+                                      f"  - {{id: a, provides: x, file: {name}/a.md}}")
+                topic = folder / "a.md"
+                topic.write_text("old")
+                self.run_tool("validate")
+                original = self.fingerprint()
+                topic.write_text("new")
+                self.assertNotEqual(original, self.fingerprint())
+                topic.unlink()
+                folder.rmdir()
+
+    def test_fingerprint_ignores_finder_and_git_metadata(self):
+        original = self.fingerprint()
+        (self.root / ".git").mkdir()
+        (self.root / ".git" / "HEAD").write_text("noise")
+        (self.root / ".DS_Store").touch()
+        self.assertEqual(original, self.fingerprint())
+        other = self.base / "second library"
+        self.run_tool("init", other)
+        (other / "INDEX.yaml").write_text("version: 2")
+        self.assertNotEqual(original, self.fingerprint(other))
+
+    def test_fingerprint_no_partial_result_or_fallback(self):
+        for path in ("", self.base / "absent", self.base):
+            self.assertEqual(self.run_tool("fingerprint", path, ok=False).stdout, "")
+        outside = self.base / "private.md"
+        outside.write_text("secret text")
+        link = self.root / "link"
+        for target in (outside, self.base):
+            link.symlink_to(target)
+            self.assertEqual(self.run_tool("fingerprint", ok=False).stdout, "")
+            link.unlink()
+        os.link(outside, link)
+        result = self.run_tool("fingerprint", ok=False)
+        self.assertEqual(result.stdout, "")
+        self.assertNotIn("secret text", result.stderr)
+
     def test_bad_data(self):
         for bad in ["version: 1", "version: 2\nversion: 2", "version: [",
                     "version: 2\nalways: [plain]", "version: 2\ntopic: []",

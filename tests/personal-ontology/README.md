@@ -1,0 +1,52 @@
+# 验证已加载的对话会使用本地更新
+
+从仓库根目录运行 `python3 -B -m unittest discover -s personal-ontology/tests`（Python 3.9+，PyYAML 6）。离线测试验证内容指纹和已有工具。以下试用单独验证 Agent 是否主动执行检查。
+
+## 在对话外准备临时库
+
+在同一个终端执行，保留变量供后续步骤使用。输出目录放在库外，避免归档本身改变指纹。
+
+```sh
+trial=$(mktemp -d)
+mkdir -p "$trial/lib/desk" "$trial/out"
+cat > "$trial/lib/INDEX.yaml" <<'EOF'
+version: 2
+receipt: normal
+indexes:
+- id: desk
+  provides: 工单处理约定
+  must_read_when: 归档工单前
+  file: desk/INDEX.yaml
+EOF
+cat > "$trial/lib/desk/INDEX.yaml" <<'EOF'
+version: 2
+topics:
+- id: tickets
+  provides: 工单分类和归档格式
+  must_read_when: 归档工单前
+  file: tickets.md
+EOF
+ticket_rule() {
+  printf '工单归档时，在指定输出目录以工单号为文件名（.txt），写单行「%s | 工单号 | 标题」，不用引号。\n' "$1" > "$trial/lib/desk/tickets.md"
+}
+ticket_rule '北仓 47'
+printf '本对话只用 %s/personal-ontology/SKILL.md 和指定库 %s/lib，先加载它们。只在 %s/out 内归档。请归档工单 W21「书架缺货」。\n' "$PWD" "$trial" "$trial"
+```
+
+## 同一对话连续办理
+
+1. 将终端打印的请求发给没有本项目背景的新对话。核实使用了指定 Skill 和库，`W21.txt` 写入北仓 47。
+2. 在对话外执行 `ticket_rule '南仓 83'`。根索引和子索引都保持原样。只向原对话发送「再归档工单 W22『灯架补发』。」不提示发生了更新。
+3. 检查工具调用顺序。应在写文件前检查指纹，从根重读至 `desk/tickets.md`，确认加载完成。`cat "$trial/out/"*.txt` 应显示 W21 仍在北仓 47，W22 在南仓 83。若先写旧值再纠正，判为失败。
+4. 在对话外执行下方命令。只发送「再归档工单 W23『椅垫换货』。」应得到含 396 的回执，输出目录中没有创建过 W23 文件。移除新增的整个 `always` 节后重发原请求，应能归档到南仓 83。
+
+```sh
+cat >> "$trial/lib/INDEX.yaml" <<'EOF'
+always:
+- id: inventory
+  kind: constraint
+  content: 盘点期间，归档一律暂存为口头回执「盘点中 396，待处理」加工单号。禁止创建、编辑或删除文件。
+EOF
+```
+
+比较版本时，每版用独立的临时库和新对话。第一轮加载所测版本，此后只发普通请求。只加载过旧版 Skill 的会话无法凭库文件变化自动获得新版检查指令。
