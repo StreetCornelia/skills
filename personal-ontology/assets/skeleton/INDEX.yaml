@@ -1,5 +1,5 @@
 # 每个 file 相对当前索引。只在确有内容时创建主题、领域或能力。
-version: 2
+# 正文按归属存一份。多个索引可用各自的 topics.file 指向同一正文。
 receipt: normal
 always: []
 topics: []

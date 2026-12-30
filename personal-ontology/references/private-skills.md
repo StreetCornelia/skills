@@ -5,7 +5,6 @@
 在库内的 skills/<id>/SKILL.md 使用标准的 YAML 头，name 与目录 id 一致，description 说明适用请求。正文规定如何执行、何时暂停、如何核验结果。需要时再增加 references、scripts 或 assets。用根 indexes 的 discover 项登记 skills/INDEX.yaml。示例清单：
 
 ```yaml
-version: 2
 skills:
   - id: review
     description: 核对方案的使用条件与实际证据

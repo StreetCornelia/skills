@@ -27,6 +27,7 @@ class ToolTest(unittest.TestCase):
         return result
 
     def test_initialization_is_explicit(self):
+        self.assertNotIn("version:", self.entry.read_text())
         self.assertFalse((self.root / ".git").exists())
         self.assertTrue((self.root / ".gitignore").exists())
         self.run_tool("init", ok=False)
@@ -42,6 +43,60 @@ class ToolTest(unittest.TestCase):
         self.run_tool("validate")
         self.run_tool("validate", self.base / "absent", ok=False)
         self.assertFalse((self.base / "absent").exists())
+
+    def test_shared_topic_across_root_and_project(self):
+        # Check both routes relative to their own indexes.
+        folder = self.root / "projects" / "harbor"
+        folder.mkdir(parents=True)
+        (folder / "access.md").write_text("Read before a visit")
+        (folder / "INDEX.yaml").write_text(
+            "topics: [{id: access, provides: entry, must_read_when: visiting, file: access.md}]")
+        (folder.parent / "INDEX.yaml").write_text(
+            "projects: [{id: harbor, match: {aliases: [Port]}, file: harbor/INDEX.yaml}]")
+        self.entry.write_text(
+            "topics: [{id: arrival, provides: entry, must_read_when: arriving, "
+            "file: projects/harbor/access.md}]\n"
+            "indexes: [{id: places, provides: locations, file: projects/INDEX.yaml}]")
+        self.run_tool("validate")
+        (folder / "access.md").unlink()
+        self.run_tool("validate", ok=False)
+
+    def test_shared_topic_still_resolves_resource(self):
+        resources = self.root / "resources"
+        resources.mkdir()
+        (resources / "host.md").write_text("host")
+        (resources / "INDEX.yaml").write_text(
+            "topics: [{id: host, provides: specs, file: host.md}]")
+        self.entry.write_text(
+            "version: 2\ntopics: [{id: shortcut, provides: workstation, file: resources/host.md}]\n"
+            "indexes: [{id: resources, provides: machines, file: resources/INDEX.yaml}]\n"
+            "resources: [{ref: host, role: build}]")
+        self.run_tool("validate")
+        self.entry.write_text(self.entry.read_text().replace("ref: host", "ref: shortcut"))
+        self.run_tool("validate", ok=False)
+
+    def test_duplicate_local_topic_or_child_index_fails(self):
+        (self.root / "note.md").write_text("A")
+        self.entry.write_text("topics:\n  - {id: a, provides: first, file: note.md}\n"
+                              "  - {id: b, provides: second, file: ./note.md}")
+        self.assertIn("重复", self.run_tool("validate", ok=False).stderr)
+        (self.root / "note.md").unlink()
+        (self.root / "group").mkdir()
+        (self.root / "group/INDEX.yaml").write_text("always: []")
+        self.entry.write_text("indexes: [{id: group, provides: first, file: group/INDEX.yaml}]\n"
+                              "projects: [{id: app, match: {aliases: [App]}, file: group/INDEX.yaml}]")
+        self.assertIn("重复登记索引", self.run_tool("validate", ok=False).stderr)
+
+    def test_skill_is_not_a_shared_topic(self):
+        folder = self.root / "demo"
+        folder.mkdir()
+        (folder / "SKILL.md").write_text("---\nname: demo\ndescription: example\n---\nDo work")
+        (folder / "INDEX.yaml").write_text(
+            "topics: [{id: sneak, provides: work, file: SKILL.md}]")
+        self.entry.write_text(
+            "indexes: [{id: area, provides: example, file: demo/INDEX.yaml}]\n"
+            "skills: [{id: demo, file: demo/SKILL.md, description: example, use_when: needed}]")
+        self.run_tool("validate", ok=False)
 
     def fingerprint(self, *args):
         output = self.run_tool("fingerprint", *args).stdout
@@ -123,7 +178,7 @@ class ToolTest(unittest.TestCase):
         self.assertNotIn("secret text", result.stderr)
 
     def test_bad_data(self):
-        for bad in ["version: 1", "version: 2\nversion: 2", "version: [",
+        for bad in ["version: [1]", "version: 2\nversion: 2", "version: [",
                     "version: 2\nalways: [plain]", "version: 2\ntopic: []",
                     "version: 2\ntopics: [{id: a, provides: foo, file: gone.md}]",
                     "version: 2\nresources: [{ref: nowhere, role: build}]",

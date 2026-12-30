@@ -2,7 +2,7 @@
 # requires-python = ">=3.9"
 # dependencies = ["PyYAML>=6,<7"]
 # ///
-"""Read-only structural checks for version 2 personal ontologies."""
+"""Read-only structural checks for personal ontology indexes."""
 import argparse
 import os
 from pathlib import Path
@@ -51,6 +51,7 @@ class Validator:
         self.local_paths = local_paths
         self.errors = []
         self.seen = set()
+        self.topic_entries = set()
         self.active = set()
         self.packages = set()
         self.matches = {}
@@ -123,7 +124,13 @@ class Validator:
             else:
                 self.visit(target)
             return
-        if target in self.seen:
+        # Separate a topic's local entry from the file shared by several indexes.
+        if section == "topics":
+            if (path, target) in self.topic_entries:
+                self.error(path, f"同一索引重复引用主题：{relative}")
+                return
+            self.topic_entries.add((path, target))
+        elif target in self.seen:
             self.error(path, f"重复登记：{relative}")
             return
         self.seen.add(target)
@@ -151,8 +158,9 @@ class Validator:
         self.active.add(path)
         self.seen.add(path)
         doc = self.load(path)
-        if type(doc.get("version")) is not int or doc["version"] != 2:
-            self.error(path, "需要 version: 2，旧库请在副本迁移")
+        # Some sources retain a label. Validate the actual fields, never dispatch on it.
+        if "version" in doc and not (string(doc["version"]) or type(doc["version"]) is int):
+            self.error(path, "历史 version 标记应为字符串或整数")
         allowed = {"version", "marker", *FIELDS}
         if path.parent == self.root:
             allowed.add("receipt")
@@ -225,7 +233,10 @@ class Validator:
 
 
 def main():
-    parser = argparse.ArgumentParser(description="只读检查 v2 索引、项目、资源和私有能力。")
+    parser = argparse.ArgumentParser(
+        description="只读检查索引、主题入口、项目、资源和私有能力。不会执行知识库中的要求。",
+        epilog="示例：python3 scripts/validate.py ~/.personal-ontology",
+    )
     parser.add_argument("directory", nargs="?", default=os.getenv("PERSONAL_ONTOLOGY_HOME", "~/.personal-ontology"),
                         help="指定库根，覆盖 PERSONAL_ONTOLOGY_HOME")
     parser.add_argument("--skip-local-paths", action="store_true", help="跨机器校验时跳过项目路径存在性检查")
