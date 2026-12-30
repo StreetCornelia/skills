@@ -1,15 +1,21 @@
-# 每个 file 相对当前索引。只在确有内容时创建主题、领域或能力。
-# 正文按归属存一份。多个索引可用各自的 topics.file 指向同一正文。
+# 全局入口。全局知识放 global/，已确认的项目由 projects/INDEX.yaml 匹配。
+# 每个 file 都相对声明它的索引。按需创建目录和清单后再启用相应入口。
 receipt: normal
 always: []
 topics: []
 indexes: []
-# 例如在 indexes 中登记私有能力清单和项目清单：
-#   - id: skills
-#     provides: 可调用的私有工作方法
-#     discover: true
-#     file: skills/INDEX.yaml
+# 例如将 indexes: [] 替换成以下已创建的清单：
+# indexes:
 #   - id: projects
-#     provides: 项目标识与上下文
-#     must_read_when: 涉及具体项目或仓库时
+#     provides: 已确认的项目及其匹配条件
+#     discover: true
 #     file: projects/INDEX.yaml
+#   - id: skills
+#     provides: 全局私有工作方法
+#     discover: true
+#     file: global/skills/INDEX.yaml
+# 项目清单示例（无需外部目录）：
+# projects:
+#   - id: bookfair
+#     match: {aliases: [秋季书展, 秋展]}
+#     file: bookfair/INDEX.yaml

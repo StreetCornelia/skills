@@ -51,11 +51,11 @@ npx skills add StreetCornelia/skills
 
 - **日常使用**。加载此版 Skill 后，Agent 在收到新消息、恢复对话和执行受约束的操作前用 [fingerprint.py](personal-ontology/scripts/fingerprint.py) 检查本地内容。发现变化就从根索引按当前任务重读。保存后即可生效，Git 提交仅用于备份和追溯。每条对话独立记住指纹，空闲时不轮询。仅加载过旧版 Skill 的对话需先加载新版。
 - **维护知识**。明确要求记录时按[写入流程](personal-ontology/references/writing.md)处理。[复盘](personal-ontology/references/reflect.md)会检查已有知识为何没能指导正确行动，[整理](personal-ontology/references/curate.md)用于合并重复内容、核实旧记录和修正触发条件。
-- **复用方法**。可独立调用的工作流程可以作为[私有 Skill](personal-ontology/references/private-skills.md)保存在个人库中，按需加载。
-- **安排入口**。按[知识归属](personal-ontology/references/knowledge.md)维护一份正文，不同索引可按需要分别引用。项目专属要求在进入该项目时检查。
-- **迁移演练**。用户主动发起后，按[迁移说明](personal-ontology/references/migrate.md)理解现有资料，核对触发方式和频率，在独立副本中重新编排并验证。来源无需版本号或标准索引。
+- **确定归属**。知识、资源和[私有 Skill](personal-ontology/references/private-skills.md)只分全局与已确认的项目。全局内容放在 `global/`。根索引发现 `projects/INDEX.yaml` 里的项目名单，匹配后才进入 `projects/<id>/`。仅用确认过的别名也能匹配，无需工作目录或仓库。[归属与索引](personal-ontology/references/knowledge.md)给出了完整例子。
+- **安排入口**。在所属范围内按任务决定阅读和调用时机。共享正文由全局维护，项目可以按需引用。新版校验默认检查两级结构，`--legacy` 只检查旧布局的引用，不改动现有库。
+- **迁移**。提供旧资料和目标即可。Agent 按[迁移说明](personal-ontology/references/migrate.md)只读盘点，说明全局和项目归属及每条规则的触发时机。确认后直接升级原库、建立新库或合并到指定库，就地验证结构和使用效果。需要演练时再单独做副本。
 
-首次使用可请 Agent「帮我在默认目录初始化个人知识库」。已有库可以直接说「先在副本里把旧库迁到当前结构，列出无法确定的归属，保留原库」。
+首次使用可请 Agent「帮我在默认目录初始化个人知识库」。已有库可以直接说「把当前知识库原地迁到新版」。只有旧资料时可以说「把这份归档迁到指定目录，直接生成能用的库」。
 
 ### apple-mail — 本机 Apple Mail 读写
 
